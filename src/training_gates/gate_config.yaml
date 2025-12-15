@@ -1,0 +1,65 @@
+# Training Safety Gates Configuration
+# Default threshold values for all gates
+
+# Data Sanity Gate - Pre-training dataset validation
+data_sanity:
+  # Minimum number of training samples required
+  min_train_samples: 100
+  
+  # Minimum number of validation samples required
+  min_val_samples: 10
+  
+  # Maximum percentage of corrupted images allowed (0.0 = no corrupted images)
+  max_corrupted_percent: 0.0
+  
+  # Check if all bounding boxes are within image boundaries
+  check_bbox_validity: true
+  
+  # Check for corrupted or zero-size images
+  check_image_quality: true
+  
+  # Validate dataset version matches expected version
+  validate_dataset_version: false
+  
+  # Expected dataset version (null = skip version check)
+  expected_dataset_version: null
+
+# Loss Explosion Gate - Runtime training stability monitoring
+loss_explosion:
+  # Loss explosion threshold (stop if loss > initial_loss * threshold)
+  loss_explosion_threshold: 10.0
+  
+  # Number of consecutive epochs with increasing loss before stopping
+  consecutive_increase_threshold: 5
+  
+  # Gradient explosion threshold (maximum gradient norm)
+  gradient_explosion_threshold: 1000.0
+  
+  # Number of consecutive gradient explosions before stopping
+  consecutive_gradient_explosions: 3
+  
+  # Check for NaN loss values
+  check_nan: true
+  
+  # Save checkpoint before stopping on failure
+  save_checkpoint_on_failure: true
+
+# Performance Regression Gate - Post-training performance validation
+performance_regression:
+  # Minimum mAP (mean Average Precision) threshold
+  min_map_threshold: 0.75
+  
+  # Minimum sensitivity (recall) threshold
+  min_sensitivity_threshold: 0.85
+  
+  # Minimum specificity threshold
+  min_specificity_threshold: 0.90
+  
+  # Compare new model with production model
+  compare_with_production: true
+  
+  # Production model name in MLflow Model Registry
+  production_model_name: "polyp-detector-resnet18-v1"
+  
+  # Require new model to outperform production model
+  require_improvement: true

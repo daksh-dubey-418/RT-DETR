@@ -1,0 +1,49 @@
+# __include__:
+#   [
+#     "../dataset/coco_classification.yml",
+#     "../runtime.yml",
+#     "./include/dataloader_classification.yml",
+#     "./include/optimizer_classification.yml",
+#     "./include/rtdetr_r50vd.yml",
+#   ]
+__include__:
+  [
+    "../dataset/ops_dataset_detection.yml",
+    "../runtime.yml",
+    "./include/ops_dataloader_detection.yml",
+    "./include/ops_optimizer_detection.yml",
+    "./include/rtdetr_r50vd.yml",
+  ]
+
+# output_dir: ./output/rtdetr_r18vd_6x_detection_v0_0_5 # 1981 [1395-A, 586-H, 370-NP]
+output_dir: ./output/temp_mlflow # 1981 [1395-A, 586-H, 370-NP]
+
+PResNet:
+  depth: 18
+  # freeze_at: -1
+  freeze_at: 2 # Freeze early layers for small dataset
+  freeze_norm: False
+  pretrained: True
+
+HybridEncoder:
+  in_channels: [128, 256, 512]
+  hidden_dim: 256
+  expansion: 0.5
+
+RTDETRTransformer:
+  num_layers: 3
+
+optimizer:
+  type: AdamW
+  params:
+    - params: "^(?=.*backbone)(?=.*norm|bn).*$"
+      weight_decay: 0.
+      lr: 0.00001
+    - params: "^(?=.*backbone)(?!.*norm|bn).*$"
+      lr: 0.00001
+    - params: "^(?=.*(?:encoder|decoder))(?=.*(?:norm|bn|bias)).*$"
+      weight_decay: 0.
+
+  lr: 0.0001
+  betas: [0.9, 0.999]
+  weight_decay: 0.0001
